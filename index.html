@@ -119,11 +119,6 @@
             font-size: 12px;
         }
 
-        .memo.is-loading .memo-content,
-        .memo.is-error .memo-content {
-            color: var(--muted);
-        }
-
         .links {
             display: flex;
             justify-content: center;
@@ -220,10 +215,7 @@
         <p class="subtitle">Digital Nomad / Creator</p>
         <p class="bio">I'm a guy and into girls.</p>
 
-        <section class="memo is-loading" id="latest-memo" aria-live="polite">
-            <p class="memo-content" id="memo-content">加载最新说说中...</p>
-            <p class="memo-meta" id="memo-meta"></p>
-        </section>
+        <!-- latest-memo -->
 
         <nav class="links" aria-label="社交链接">
             <a href="https://github.com/jkjoy" target="_blank" rel="noopener noreferrer" class="link" title="GitHub" aria-label="GitHub">
@@ -245,52 +237,5 @@
             GUANGDONG, CHINA
         </div>
     </main>
-
-    <script>
-        (async function () {
-            const memoCard = document.getElementById('latest-memo');
-            const memoContent = document.getElementById('memo-content');
-            const memoMeta = document.getElementById('memo-meta');
-
-            try {
-                const response = await fetch('https://www.imsun.org/api/v1/memos', {
-                    headers: {
-                        Accept: 'application/json'
-                    }
-                });
-
-                if (!response.ok) {
-                    throw new Error('Request failed');
-                }
-
-                const memos = await response.json();
-
-                if (!Array.isArray(memos) || memos.length === 0) {
-                    throw new Error('Empty memo list');
-                }
-
-                const latestMemo = memos
-                    .filter(function (item) {
-                        return item && item.status === 'public' && item.content;
-                    })
-                    .sort(function (left, right) {
-                        return new Date(right.time.replace(' ', 'T')) - new Date(left.time.replace(' ', 'T'));
-                    })[0];
-
-                if (!latestMemo) {
-                    throw new Error('No public memo');
-                }
-
-                memoContent.textContent = latestMemo.content;
-                memoMeta.textContent = latestMemo.time || '';
-                memoCard.classList.remove('is-loading', 'is-error');
-            } catch (error) {
-                memoContent.textContent = '暂时获取不到最新说说。';
-                memoMeta.textContent = '';
-                memoCard.classList.remove('is-loading');
-                memoCard.classList.add('is-error');
-            }
-        })();
-    </script>
 </body>
 </html>
